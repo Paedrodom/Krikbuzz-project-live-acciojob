@@ -24,8 +24,11 @@ function useLiveMatch() {
     const addChat = list => setChat(old =>
       [...new Map([...old, ...list].map(m => [m.id, m])).values()].sort((a, b) => a.id - b.id).slice(-50));
     function connect() {
-      const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-      socket = new WebSocket(`${scheme}://${location.host}/ws?matchId=demo&since=${lastSeq}`);
+      // const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+      // socket = new WebSocket(`${scheme}://${location.host}/ws?matchId=demo&since=${lastSeq}`);
+      const wsBase = import.meta.env.VITE_WS_URL ||
+      `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
+      socket = new WebSocket(`${wsBase}/ws?matchId=demo&since=${lastSeq}`);
       socket.onopen = () => {
         setOnline(true);
         api('/matches/demo/chat').then(d => addChat(d.messages)).catch(() => {});
